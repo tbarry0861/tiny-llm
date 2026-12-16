@@ -1,1 +1,1 @@
-# pc-energy-tracker
+# tiny-llm processing stack
