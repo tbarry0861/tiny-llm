@@ -5,9 +5,9 @@
 
 int main(void)
 {
-    float X[] = {
-        1, 2, 3, 4,
-        5, 6, 7, 8
+     float X[] = {
+        1, 0, 1, 0,
+        0, 1, 0, 1
     };
 
     float WQ[] = {
@@ -28,7 +28,7 @@ int main(void)
     }
 
     float output[8] = {0};
-
+    
     if (multi_head_attention(
             X, WQ, WK, WV, WO,
             output, 2, 4, 2) != 0) {
@@ -36,11 +36,18 @@ int main(void)
         return 1;
     } 
 
-    for (int i = 0; i < 8; i++) {
-        printf("output[%d] = %.4f\n", i, output[i]);
+    const float expected[] = {
+        1.0f, 0.0f, 1.0f, 0.0f,
+        0.330238f, 0.669762f,
+        0.330238f, 0.669762f
+    };
 
-        if (!isfinite(output[i])) {
-            printf("MHA FAIL\n");
+    for (int i = 0; i < 8; i++) {
+        printf("output[%d] = %.6f\n", i, output[i]);
+
+        if (!isfinite(output[i]) ||
+            fabsf(output[i] - expected[i]) > 0.0001f) {
+            printf("MHA FAIL: numerical mismatch at index %d\n", i);
             return 1;
         }
     }

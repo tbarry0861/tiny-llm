@@ -40,24 +40,26 @@ int main(void)
     );
 
     if (status != 0) {
-        puts("Transformer block execution FAILED");
+        puts("Transformer block execution FAIL");
         return 1;
     }
 
+    puts("Transformer block output:");
+    const float expected[] = {
+        -1.169588f, -0.597449f,  0.286069f, 1.480968f,
+        -0.743481f, -1.139945f,  1.374204f, 0.509222f
+    };
+
     for (int i = 0; i < 8; i++) {
-        if (!isfinite(output[i])) {
-            puts("Transformer block produced invalid output");
+        if (!isfinite(output[i]) ||
+            fabsf(output[i] - expected[i]) > 0.0001f) {
+            printf(
+                "Transformer block FAIL: index %d, "
+                "expected %.6f, got %.6f\n",
+                i, expected[i], output[i]
+            );
             return 1;
         }
-    }
-
-    puts("Transformer block output:");
-
-    for (int i = 0; i < seq_len; i++) {
-        for (int j = 0; j < embed_dim; j++)
-            printf("%9.5f ", output[i * embed_dim + j]);
-
-        printf("\n");
     }
 
     puts("TRANSFORMER BLOCK PASS");
