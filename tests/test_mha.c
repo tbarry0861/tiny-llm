@@ -29,10 +29,12 @@ int main(void)
 
     float output[8] = {0};
 
-    multi_head_attention(
-        X, WQ, WK, WV, WO,
-        output, 2, 4, 2
-    );
+    if (multi_head_attention(
+            X, WQ, WK, WV, WO,
+            output, 2, 4, 2) != 0) {
+        printf("MHA FAIL: execution returned error\n");
+        return 1;
+    } 
 
     for (int i = 0; i < 8; i++) {
         printf("output[%d] = %.4f\n", i, output[i]);
@@ -41,6 +43,22 @@ int main(void)
             printf("MHA FAIL\n");
             return 1;
         }
+    }
+
+        /* Failure test: NULL input */
+    if (multi_head_attention(
+            NULL, WQ, WK, WV, WO, output,
+            2, 4, 2) != -1) {
+        printf("MHA FAIL: NULL input accepted\n");
+        return 1;
+    }
+
+    /* Failure test: invalid head dimensions */
+    if (multi_head_attention(
+            X, WQ, WK, WV, WO, output,
+            2, 4, 3) != -1) {
+        printf("MHA FAIL: invalid head dimensions accepted\n");
+        return 1;
     }
 
     printf("MHA PASS\n");

@@ -18,7 +18,7 @@ CORE_SRC = \
     src/model_format.c \
     src/model_loader.c \
     src/model_file.c \
-	src/tt_alloc.c
+    src/tt_alloc.c
 
 MAIN_SRC = src/main.c
 
@@ -37,14 +37,19 @@ TESTS = \
     test_inference \
     test_model_format \
     test_model_loader \
+    test_model_loader_invalid \
     test_model_file \
+    test_model_file_failures \
     test_generation \
-	test_model_loader_invalid \
-	test_allocator \
-	test_end_to_end \
-	test_generation_memory \
-	test_model_loader_allocation_failure \
-	test_model_file_failures
+    test_allocator \
+    test_end_to_end \
+    test_generation_memory \
+    test_allocation_failure \
+    test_model_loader_allocation_failure \
+	test_generation_deterministic \
+	test_generation_validation \
+	test_tokenizer
+
 
 .PHONY: all clean test model run
 
@@ -87,16 +92,25 @@ test_attention: src/attention.c src/tensor.c src/tt_alloc.c tests/test_attention
 test_mha: src/tensor.c src/attention.c src/tt_alloc.c src/mha.c tests/test_mha.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
-test_transformer_block: src/tensor.c src/tt_alloc.c src/attention.c src/mha.c src/transformer.c tests/test_transformer_block.c | $(BUILD)
+test_transformer_block: src/tensor.c src/attention.c src/mha.c src/transformer.c src/tt_alloc.c tests/test_transformer_block.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
-test_embedding test_position test_projection: src/tensor.c src/embedding.c
-	$(CC) $(CFLAGS) $^ tests/$@.c $(LDFLAGS) -o $@
+test_embedding: src/tensor.c src/embedding.c tests/test_embedding.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_position: src/tensor.c src/embedding.c tests/test_position.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_projection: src/tensor.c src/embedding.c tests/test_projection.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_sampling: src/sampling.c tests/test_sampling.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_inference: $(CORE_SRC) tests/test_inference.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_tokenizer: src/tokenizer.c tests/test_tokenizer.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)
@@ -108,28 +122,34 @@ test_model_loader: src/tt_alloc.c src/model_format.c src/model_loader.c tests/te
 test_model_loader_invalid: src/tt_alloc.c src/model_format.c src/model_loader.c tests/test_model_loader_invalid.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
-test_model_loader_allocation_failure: tests/test_model_loader_allocation_failure.c $(CORE_SRC)
-	$(CC) $(CFLAGS) -o $@ tests/test_model_loader_allocation_failure.c $(CORE_SRC) $(LDFLAGS)
-
-test_model_file_failures: tests/test_model_file_failures.c $(CORE_SRC)
-	$(CC) $(CFLAGS) -o $@ tests/test_model_file_failures.c $(CORE_SRC) $(LDFLAGS)
-
-test_allocation_failure: $(CORE_SRC) tests/test_allocation_failure.c | $(BUILD)
-	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
-
-test_end_to_end: $(CORE_SRC) tests/test_end_to_end.c | $(BUILD)
-	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
-
 test_model_file: $(CORE_SRC) tests/test_model_file.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_model_file_failures: $(CORE_SRC) tests/test_model_file_failures.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_generation: $(CORE_SRC) tests/test_generation.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
+test_generation_deterministic: $(CORE_SRC) tests/test_generation_deterministic.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_generation_validation: $(CORE_SRC) tests/test_generation_validation.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
 test_allocator: src/tt_alloc.c tests/test_allocator.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
+test_end_to_end: $(CORE_SRC) tests/test_end_to_end.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
 test_generation_memory: $(CORE_SRC) tests/test_generation_memory.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_allocation_failure: $(CORE_SRC) tests/test_allocation_failure.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_model_loader_allocation_failure: $(CORE_SRC) tests/test_model_loader_allocation_failure.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 # Build and execute every test

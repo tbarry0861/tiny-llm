@@ -1,6 +1,7 @@
 
 #include <stddef.h>
 #include <string.h>
+#include <stdint.h>
 
 #include "generation.h"
 #include "inference.h"
@@ -15,6 +16,7 @@ int generate_tokens(
 )
 {
     if (!model || !token_ids || !token_count ||
+        model->vocab_size <= 0 ||
         model->max_seq_len <= 0 ||
         token_capacity <= 0 ||
         *token_count <= 0 ||
@@ -24,7 +26,20 @@ int generate_tokens(
         max_tokens > token_capacity - *token_count)
     return -1;
 
+    /* Validate prompt token IDs. */
+    for (int i = 0; i < *token_count; i++) {
+        if (token_ids[i] < 0 ||
+            token_ids[i] >= model->vocab_size)
+            return -1;
+    }
+
+    if (max_tokens == 0)
+        return 0;
+
     int capacity = model->max_seq_len;
+
+    if ((size_t)capacity > SIZE_MAX / sizeof(int))
+        return -1;
 
     int *context = tt_alloc((size_t)capacity * sizeof(int));
 
@@ -40,6 +55,12 @@ int generate_tokens(
 
         if (inference_next_token(
                 model, context, count, &next_token) != 0) {
+            tt_dealloc(context);
+            return -1;
+        }
+
+        if (next_token < 0 ||
+            next_token >= model->vocab_size) {
             tt_dealloc(context);
             return -1;
         }
