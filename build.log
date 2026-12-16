@@ -1,0 +1,127 @@
+mkdir -p build
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c tests/test_tensor.c -lm -o test_tensor
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c tests/test_linear.c -lm -o test_linear
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c tests/test_norm.c -lm -o test_norm
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c tests/test_gelu.c -lm -o test_gelu
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/attention.c src/tensor.c src/tt_alloc.c tests/test_attention.c -lm -o test_attention
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/attention.c src/tt_alloc.c src/mha.c tests/test_mha.c -lm -o test_mha
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/tt_alloc.c src/attention.c src/mha.c src/transformer.c tests/test_transformer_block.c -lm -o test_transformer_block
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/embedding.c tests/test_embedding.c -lm -o test_embedding
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/embedding.c tests/test_position.c -lm -o test_position
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/embedding.c tests/test_projection.c -lm -o test_projection
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/sampling.c tests/test_sampling.c -lm -o test_sampling
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/attention.c src/mha.c src/transformer.c src/embedding.c src/sampling.c src/inference.c src/generation.c src/tokenizer.c src/model_format.c src/model_loader.c src/model_file.c src/tt_alloc.c tests/test_inference.c -lm -o test_inference
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/model_format.c tests/test_model_format.c -lm -o test_model_format
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tt_alloc.c src/model_format.c src/model_loader.c tests/test_model_loader.c -lm -o test_model_loader
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/attention.c src/mha.c src/transformer.c src/embedding.c src/sampling.c src/inference.c src/generation.c src/tokenizer.c src/model_format.c src/model_loader.c src/model_file.c src/tt_alloc.c tests/test_model_file.c -lm -o test_model_file
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tensor.c src/attention.c src/mha.c src/transformer.c src/embedding.c src/sampling.c src/inference.c src/generation.c src/tokenizer.c src/model_format.c src/model_loader.c src/model_file.c src/tt_alloc.c tests/test_generation.c -lm -o test_generation
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tt_alloc.c src/model_format.c src/model_loader.c tests/test_model_loader_invalid.c -lm -o test_model_loader_invalid
+clang -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include src/tt_alloc.c tests/test_allocator.c -lm -o test_allocator
+
+=== test_tensor ===
+C[0] = 19.00
+C[1] = 22.00
+C[2] = 43.00
+C[3] = 50.00
+Matrix multiplication PASS
+
+Softmax: 0.0900 0.2447 0.6652
+Probability sum: 1.0000
+Softmax PASS
+
+=== test_linear ===
+Y[0] = 11.00
+Y[1] = 22.00
+Y[2] = 13.00
+Y[3] = 24.00
+Linear PASS
+
+=== test_norm ===
+output[0] = -1.3416
+output[1] = -0.4472
+output[2] = 0.4472
+output[3] = 1.3416
+LayerNorm PASS
+
+=== test_gelu ===
+GELU[0] = -0.045402
+GELU[1] = -0.158808
+GELU[2] = 0.000000
+GELU[3] = 0.841192
+GELU[4] = 1.954598
+GELU PASS
+
+=== test_attention ===
+Token 1: 10.0000 0.0000
+Token 2: 3.3024 6.6976
+Token 3: 7.5174 7.5174
+Attention PASS
+
+=== test_mha ===
+output[0] = 1.0000
+output[1] = 2.0000
+output[2] = 3.0000
+output[3] = 4.0000
+output[4] = 5.0000
+output[5] = 6.0000
+output[6] = 7.0000
+output[7] = 8.0000
+MHA PASS
+
+=== test_transformer_block ===
+Transformer block output:
+ -1.16959  -0.59745   0.28607   1.48097 
+ -0.74348  -1.13995   1.37420   0.50922 
+TRANSFORMER BLOCK PASS
+
+=== test_embedding ===
+EMBEDDING PASS
+
+=== test_position ===
+POSITION EMBEDDING PASS
+
+=== test_projection ===
+VOCABULARY PROJECTION PASS
+
+=== test_sampling ===
+Selected token: 3
+GREEDY SAMPLING PASS
+
+=== test_inference ===
+Next token ID: 2
+INFERENCE PASS
+
+=== test_model_format ===
+MODEL FORMAT PASS
+
+=== test_model_loader ===
+MODEL LOADER PASS
+
+=== test_model_file ===
+MODEL FILE PASS
+Dimensions: vocab=256 context=64 embed=64 heads=4 layers=2
+Next token: 10
+
+=== test_generation ===
+GENERATION PASS
+Token count: 10
+Generated text: Hi
+
+
+
+
+
+
+
+
+
+=== test_model_loader_invalid ===
+PASS: rejected truncated header
+PASS: rejected invalid magic
+PASS: rejected truncated payload
+PASS: rejected oversized file
+PASS: rejected NaN weight
+MODEL LOADER INVALID INPUT PASS
+
+=== test_allocator ===
+ALLOCATOR PASS
