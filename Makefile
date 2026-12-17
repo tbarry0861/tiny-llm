@@ -48,7 +48,8 @@ TESTS = \
     test_model_loader_allocation_failure \
 	test_generation_deterministic \
 	test_generation_validation \
-	test_tokenizer
+	test_tokenizer \
+	test_ffn
 
 
 .PHONY: all clean test model run
@@ -93,6 +94,9 @@ test_mha: src/tensor.c src/attention.c src/tt_alloc.c src/mha.c tests/test_mha.c
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_transformer_block: src/tensor.c src/attention.c src/mha.c src/transformer.c src/tt_alloc.c tests/test_transformer_block.c | $(BUILD)
+	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_ffn: src/tensor.c src/attention.c src/mha.c src/transformer.c src/tt_alloc.c tests/test_ffn.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
 test_embedding: src/tensor.c src/embedding.c tests/test_embedding.c | $(BUILD)

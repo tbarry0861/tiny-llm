@@ -1,6 +1,8 @@
 #include <stdio.h>
 
 #include "inference.h"
+#include "embedding.h"
+#include "tensor.h"
 
 int main(void)
 {
@@ -9,9 +11,9 @@ int main(void)
         0, 1
     };
 
-    const float zeros[] = {0, 0};
+    const float zeros[] = {0, 0, 0};
     const float ones[] = {1, 1};
-
+    
     const float token_table[] = {
         1, 0,
         0, 1,
@@ -83,12 +85,19 @@ int main(void)
 
     if (inference_next_token(
             &model, tokens, 2, &next_token) != 0) {
-        puts("INFERENCE FAILED");
+        puts("INFERENCE FAIL: inference_next_token returned error");
         return 1;
     }
 
-    if (next_token < 0 || next_token >= model.vocab_size) {
-        puts("INVALID TOKEN");
+    if (next_token != 1) {
+        printf("INFERENCE FAIL: expected token 1, got %d\n",
+           next_token);
+        return 1;
+    }
+
+    if (next_token != 1) {
+        printf("INFERENCE FAIL: expected token 1, got %d\n",
+               next_token);
         return 1;
     }
 

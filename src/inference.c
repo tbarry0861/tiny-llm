@@ -1,6 +1,7 @@
 
 #include <stdint.h>
 #include <limits.h>
+#include <stdio.h>
 
 #include "inference.h"
 #include "embedding.h"

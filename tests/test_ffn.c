@@ -5,60 +5,62 @@
 
 int main(void)
 {
-    /* Two tokens, embedding dimension 2 */
-    const int seq_len = 2;
+    const int seq_len = 1;
     const int embed_dim = 2;
-    const int hidden_dim = 3;
+    const int hidden_dim = 2;
 
     float input[] = {
-        1.0f, 2.0f,
-        3.0f, 4.0f
+        1.0f, -1.0f
     };
 
-    /* W1: 2 x 3 */
     float W1[] = {
-        1.0f, 0.0f, 1.0f,
-        0.0f, 1.0f, 1.0f
+        1, 0,
+        0, 1
     };
 
-    float b1[] = {0.0f, 0.0f, 0.0f};
+    float b1[] = {
+        0.5f, -0.5f
+    };
 
-    /* W2: 3 x 2 */
     float W2[] = {
-        1.0f, 0.0f,
-        0.0f, 1.0f,
-        1.0f, 1.0f
+        1, 0,
+        0, 1
     };
 
-    float b2[] = {0.0f, 0.0f};
+    float b2[] = {
+        0.1f, -0.2f
+    };
 
-    float output[4] = {0};
+    float output[2] = {0};
 
     int status = feed_forward(
-        input, W1, b1, W2, b2, output,
+        input,
+        W1, b1,
+        W2, b2,
+        output,
         seq_len, embed_dim, hidden_dim
     );
 
     if (status != 0) {
-        printf("FFN execution failed\n");
+        puts("FFN execution FAILED");
         return 1;
     }
 
-    for (int i = 0; i < 4; i++) {
-        if (!isfinite(output[i])) {
-            printf("FFN produced invalid output\n");
+    const float expected[] = {
+        1.499572f,
+        -0.300428f
+    };
+
+    for (int i = 0; i < 2; i++) {
+        printf("output[%d] = %.6f\n", i, output[i]);
+
+        if (!isfinite(output[i]) ||
+            fabsf(output[i] - expected[i]) > 0.0001f) {
+            printf("FFN numerical mismatch at index %d\n", i);
             return 1;
         }
     }
 
-    printf("FFN output:\n");
-
-    for (int i = 0; i < 2; i++) {
-        printf("%.6f %.6f\n",
-               output[i * 2],
-               output[i * 2 + 1]);
-    }
-
-    printf("FFN PASS\n");
+    puts("FFN PASS");
     return 0;
 }
