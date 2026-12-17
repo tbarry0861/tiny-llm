@@ -117,11 +117,11 @@ int transformer_block(
     /* First residual connection and layer normalization */
     residual_add(input, attn, norm1, (int)count);
 
-    layer_norm(
-        norm1, gamma1, beta1, norm1,
-        seq_len, embed_dim
-    );
-
+    if (layer_norm(
+            norm1, gamma1, beta1, norm1,
+            seq_len, embed_dim) !=0)
+        goto cleanup;
+        
     /* Feed-forward network */
     if (feed_forward(
             norm1, W1, b1, W2, b2, ff,
@@ -131,10 +131,10 @@ int transformer_block(
     /* Second residual connection and layer normalization */
     residual_add(norm1, ff, output, (int)count);
 
-    layer_norm(
+    if (layer_norm(
         output, gamma2, beta2, output,
-        seq_len, embed_dim
-    );
+        seq_len, embed_dim) != 0)
+            goto cleanup;
 
     status = 0;
 

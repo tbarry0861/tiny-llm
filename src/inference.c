@@ -125,10 +125,10 @@ int inference_next_token(
     }
 
     /* Final normalization */
-    layer_norm(
+    if(layer_norm(
         x, model->final_gamma, model->final_beta,
-        x, seq_len, model->embed_dim
-    );
+        x, seq_len, model->embed_dim) != 0)
+            goto cleanup;
 
     /* Vocabulary logits */
     if (vocabulary_projection(

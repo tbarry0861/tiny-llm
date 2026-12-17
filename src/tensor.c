@@ -1,5 +1,7 @@
 
 #include <stddef.h>
+#include <math.h>
+#include <limits.h>
 
 void matmul(
     const float *A,
@@ -23,10 +25,6 @@ void matmul(
         }
     }
 }
-
-
-
-#include <math.h>
 
 void matvec(
     const float *A,
@@ -127,10 +125,7 @@ void linear(
     }
 }
 
-
-#include <math.h>
-
-void layer_norm(
+int layer_norm(
     const float *input,
     const float *gamma,
     const float *beta,
@@ -138,7 +133,15 @@ void layer_norm(
     int seq_len,
     int embed_dim
 )
+
 {
+    if (!input || !gamma || !beta || !output ||
+        seq_len <= 0 || embed_dim <= 0)
+        return -1;
+
+    if ((size_t)seq_len > (size_t)INT_MAX / (size_t)embed_dim)
+        return -1;
+    
     const float epsilon = 1e-5f;
 
     for (int i = 0; i < seq_len; i++) {
@@ -170,6 +173,7 @@ void layer_norm(
                    beta[j];
         }
     }
+    return 0;
 }
 
 void residual_add(

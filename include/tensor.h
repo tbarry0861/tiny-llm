@@ -50,7 +50,7 @@ void linear(
 
 #endif
 
-void layer_norm(
+int layer_norm(
     const float *input,
     const float *gamma,
     const float *beta,

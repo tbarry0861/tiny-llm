@@ -19,10 +19,13 @@ int main(void)
 
     float output[4];
 
-    layer_norm(
+   if (layer_norm(
         input, gamma, beta,
         output, 1, 4
-    );
+    ) != 0) {
+        printf("layer_norm failed\n");
+        return 1;
+    }
 
     float sum = 0.0f;
 
