@@ -74,50 +74,37 @@ int transformer_block(
     int hidden_dim
 )
 {
+    int status = -1;
+
     if (!input || !WQ || !WK || !WV || !WO ||
         !gamma1 || !beta1 || !W1 || !W2 ||
         !gamma2 || !beta2 || !output ||
         seq_len <= 0 || embed_dim <= 0 ||
         hidden_dim <= 0 || num_heads <= 0 ||
         embed_dim % num_heads != 0)
-        return -1;
+        return status;
 
     size_t rows = (size_t)seq_len;
     size_t cols = (size_t)embed_dim;
 
     if (rows > SIZE_MAX / cols)
-        return -1;
+        return status;
 
     size_t count = rows * cols;
 
     if (count > SIZE_MAX / sizeof(float) ||
         count > INT_MAX)
-        return -1;
+        return status;
 
     size_t bytes = count * sizeof(float);
 
     float *attn = tt_alloc(bytes);
-    if (!attn || attn == NULL) {
-        return -1;
-    }
-
     float *norm1 = tt_alloc(bytes);
-    if (!norm1 || norm1 == NULL) {
-        return -1;
-    }
-
     float *ff = tt_alloc(bytes);
-    if (!ff || ff == NULL) {
-        return -1;
-    }
-    if (!attn || !norm1 || !ff) {
-        tt_dealloc(attn);
-        tt_dealloc(norm1);
-        tt_dealloc(ff);
-        return -1;
-    }
 
-    int status = -1;
+
+    if (attn == NULL || norm1==NULL ||ff == NULL)
+        goto cleanup;
 
     /* Multi-head self-attention */
     if (multi_head_attention(
