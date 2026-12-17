@@ -29,6 +29,13 @@ int inference_next_token(
         model->num_layers <= 0)
         return -1;
 
+    /* Validate token IDs */
+    for (int i = 0; i < seq_len; i++) {
+        if (token_ids[i] < 0 ||
+            token_ids[i] >= model->vocab_size)
+            return -1;
+    }
+
     if (!model->token_embeddings ||
         !model->position_embeddings ||
         !model->final_gamma ||
@@ -68,6 +75,11 @@ int inference_next_token(
 
     size_t count = seq * dim;
     size_t logits_count = seq * vocab;
+
+    /* range check allocations for vocab and dim */
+    if (seq * vocab > INT_MAX ||
+        seq * dim > INT_MAX)
+            return -1;
 
     float *x = tt_alloc(count * sizeof(float));
     float *scratch = tt_alloc(count * sizeof(float));
