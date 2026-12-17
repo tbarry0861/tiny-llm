@@ -37,8 +37,9 @@ int feed_forward(
         return -1;
 
     float *hidden = tt_alloc(count * sizeof(float));
-    if (!hidden)
+    if (!hidden || hidden == NULL) {
         return -1;
+    }
 
     linear(input, W1, b1, hidden,
            seq_len, embed_dim, hidden_dim);
@@ -96,9 +97,19 @@ int transformer_block(
     size_t bytes = count * sizeof(float);
 
     float *attn = tt_alloc(bytes);
-    float *norm1 = tt_alloc(bytes);
-    float *ff = tt_alloc(bytes);
+    if (!attn || attn == NULL) {
+        return -1;
+    }
 
+    float *norm1 = tt_alloc(bytes);
+    if (!norm1 || norm1 == NULL) {
+        return -1;
+    }
+
+    float *ff = tt_alloc(bytes);
+    if (!ff || ff == NULL) {
+        return -1;
+    }
     if (!attn || !norm1 || !ff) {
         tt_dealloc(attn);
         tt_dealloc(norm1);
