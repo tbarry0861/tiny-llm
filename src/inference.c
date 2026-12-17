@@ -70,16 +70,12 @@ int inference_next_token(
         seq * dim > SIZE_MAX / sizeof(float) ||
         seq * dim > INT_MAX ||
         seq > SIZE_MAX / vocab ||
-        seq * vocab > SIZE_MAX / sizeof(float))
+        seq * vocab > SIZE_MAX / sizeof(float) ||
+        seq * vocab > INT_MAX)
         return -1;
 
     size_t count = seq * dim;
     size_t logits_count = seq * vocab;
-
-    /* range check allocations for vocab and dim */
-    if (seq * vocab > INT_MAX ||
-        seq * dim > INT_MAX)
-            return -1;
 
     float *x = tt_alloc(count * sizeof(float));
     float *scratch = tt_alloc(count * sizeof(float));
