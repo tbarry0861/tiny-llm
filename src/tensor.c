@@ -3,7 +3,7 @@
 #include <math.h>
 #include <limits.h>
 
-void matmul(
+int matmul(
     const float *A,
     const float *B,
     float *C,
@@ -12,6 +12,11 @@ void matmul(
     int K
 )
 {
+
+    if (!A || !B || !C ||
+        M <= 0 || N <= 0 || K <= 0)
+        return -1;
+
     for (int i = 0; i < M; i++) {
         for (int j = 0; j < N; j++) {
             float sum = 0.0f;
@@ -24,6 +29,7 @@ void matmul(
             C[i * N + j] = sum;
         }
     }
+    return 0;
 }
 
 void matvec(
@@ -109,14 +115,15 @@ int linear(
         seq_len <= 0 || in_dim <= 0 || out_dim <= 0)
         return -1;
 
-    matmul(
+    if(matmul(
         X,
         W,
         Y,
         seq_len,
         out_dim,
         in_dim
-    );
+    ) != 0)
+        return -1;
 
     /* Y = Y + bias */
 
