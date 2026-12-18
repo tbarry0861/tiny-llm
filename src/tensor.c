@@ -32,7 +32,7 @@ int matmul(
     return 0;
 }
 
-void matvec(
+int matvec(
     const float *A,
     const float *x,
     float *y,
@@ -40,15 +40,31 @@ void matvec(
     int N
 )
 {
+    if (!A || !x || !y || M <= 0 || N <= 0)
+        return -1;
+
+    if ((size_t)M > (size_t)INT_MAX / (size_t)N)
+        return -1;
+
     for (int i = 0; i < M; i++) {
         float sum = 0.0f;
 
         for (int j = 0; j < N; j++) {
-            sum += A[i * N + j] * x[j];
+            size_t index = (size_t)i * (size_t)N + (size_t)j;
+
+            if (!isfinite(A[index]) || !isfinite(x[j]))
+                return -1;
+
+            sum += A[index] * x[j];
+
+            if (!isfinite(sum))
+                return -1;
         }
 
         y[i] = sum;
     }
+
+    return 0;
 }
 
 void vec_add(

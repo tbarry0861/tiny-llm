@@ -11,7 +11,7 @@ void matmul(
     int K
 );
 
-void matvec(
+int matvec(
     const float *A,
     const float *x,
     float *y,
@@ -19,14 +19,14 @@ void matvec(
     int N
 );
 
-void vec_add(
+int vec_add(
     const float *a,
     const float *b,
     float *out,
     int n
 );
 
-void vec_scale(
+int vec_scale(
     float *a,
     float scale,
     int n
