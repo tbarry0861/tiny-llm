@@ -228,16 +228,32 @@ int layer_norm(
     return 0;
 }
 
-void residual_add(
+
+int residual_add(
     const float *input,
     const float *transformed,
     float *output,
     int n
 )
 {
-    for (int i = 0; i < n; i++)
-        output[i] = input[i] + transformed[i];
+    if (!input || !transformed || !output || n <= 0)
+        return -1;
+
+    for (int i = 0; i < n; i++) {
+        if (!isfinite(input[i]) || !isfinite(transformed[i]))
+            return -1;
+
+        float value = input[i] + transformed[i];
+
+        if (!isfinite(value))
+            return -1;
+
+        output[i] = value;
+    }
+
+    return 0;
 }
+
 
 int gelu(float *input, int n)
 {
