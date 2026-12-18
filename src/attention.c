@@ -64,7 +64,7 @@ int attention(
                 tt_dealloc(scores);
                 return -1;
              }
-}
+    }
 
     for (int i = 0; i < seq_len; i++) {
         for (int d = 0; d < head_dim; d++) {

@@ -164,33 +164,38 @@ int layer_norm(
     int seq_len,
     int embed_dim
 )
-
 {
-
-    if (input==NULL || gamma==NULL || beta==NULL || output==NULL ||
-        seq_len <= 0 || embed_dim <= 0)
-        return -1;
-
     if (!input || !gamma || !beta || !output ||
         seq_len <= 0 || embed_dim <= 0)
         return -1;
 
     if ((size_t)seq_len > (size_t)INT_MAX / (size_t)embed_dim)
         return -1;
-    
+
     const float epsilon = 1e-5f;
 
-    for (int i = 0; i < seq_len; i++) {
+    for (int j = 0; j < embed_dim; j++) {
+        if (!isfinite(gamma[j]) || !isfinite(beta[j]))
+            return -1;
+    }
 
-        const float *x = input + i * embed_dim;
-        float *y = output + i * embed_dim;
+    for (int i = 0; i < seq_len; i++) {
+        const float *x = input + (size_t)i * embed_dim;
+        float *y = output + (size_t)i * embed_dim;
 
         float mean = 0.0f;
 
-        for (int j = 0; j < embed_dim; j++)
+        for (int j = 0; j < embed_dim; j++) {
+            if (!isfinite(x[j]))
+                return -1;
+
             mean += x[j];
+        }
 
         mean /= embed_dim;
+
+        if (!isfinite(mean))
+            return -1;
 
         float variance = 0.0f;
 
@@ -201,14 +206,25 @@ int layer_norm(
 
         variance /= embed_dim;
 
+        if (!isfinite(variance) || variance < 0.0f)
+            return -1;
+
         float inv_std = 1.0f / sqrtf(variance + epsilon);
 
+        if (!isfinite(inv_std))
+            return -1;
+
         for (int j = 0; j < embed_dim; j++) {
-            y[j] = gamma[j] *
-                   (x[j] - mean) * inv_std +
-                   beta[j];
+            float value =
+                gamma[j] * (x[j] - mean) * inv_std + beta[j];
+
+            if (!isfinite(value))
+                return -1;
+
+            y[j] = value;
         }
     }
+
     return 0;
 }
 
