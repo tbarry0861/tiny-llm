@@ -2,7 +2,7 @@
 #ifndef TENSOR_H
 #define TENSOR_H
 
-void matmul(
+int matmul(
     const float *A,
     const float *B,
     float *C,
@@ -59,7 +59,7 @@ int layer_norm(
     int embed_dim
 );
 
-int gelu(
+void gelu(
     float *input, 
     int n
 );
