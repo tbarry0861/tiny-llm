@@ -13,7 +13,10 @@ int main(void)
          2.0f
     };
 
-    gelu(values, 5);
+    if(gelu(values, 5) != 0) {
+        printf("GELU FAIL\n");
+        return 1;
+    }
 
     for (int i = 0; i < 5; i++)
         printf("GELU[%d] = %.6f\n", i, values[i]);

@@ -46,7 +46,8 @@ int feed_forward(
            seq_len, embed_dim, hidden_dim)!=0)
            return -1;
 
-    gelu(hidden, (int)count);
+    if(gelu(hidden, (int)count) != 0)
+        return -1;
 
     if(linear(hidden, W2, b2, output,
            seq_len, hidden_dim, embed_dim)!=0)
