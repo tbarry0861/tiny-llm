@@ -1,4 +1,5 @@
-#include <stddef.h>
+// Token and position representations
+
 #include "embedding.h"
 #include "tensor.h"
 

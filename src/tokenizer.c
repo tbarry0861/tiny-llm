@@ -1,4 +1,5 @@
 
+// Byte encoding and decoding
 #include <stddef.h>
 #include "tokenizer.h"
 

@@ -22,6 +22,14 @@ int main(int argc, char **argv)
         return 1;
     }
 
+#ifdef TEST
+    // Test code VVVVV
+    printf("\nVocabulary bias:\n");
+    for (int i = 0; i < storage.model.vocab_size; i++) {
+        printf("%d: %.6f\n", i, storage.model.vocab_bias[i]);
+    }
+#endif
+
     printf("Model configuration:\n");
     printf("  Vocabulary: %d\n", storage.model.vocab_size);
     printf("  Context:    %d\n", storage.model.max_seq_len);
@@ -72,6 +80,9 @@ int main(int argc, char **argv)
             continue;
         }
 
+#ifdef TEST
+        int prompt_token_count = token_count;
+#endif
         if (generate_tokens(
                 &storage.model,
                 tokens,
@@ -81,6 +92,14 @@ int main(int argc, char **argv)
             fprintf(stderr, "Generation failed.\n");
             continue;
         }
+
+#ifdef TEST
+        // test code VVVV
+        fprintf(stderr, "\nGenerated token IDs:");
+        for (int i = prompt_token_count; i < token_count; i++)
+            fprintf(stderr, " %d", tokens[i]);
+        fprintf(stderr, "\n");
+#endif
 
         int decoded = tokenizer_decode(
             tokens,

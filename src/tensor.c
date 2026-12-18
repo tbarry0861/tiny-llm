@@ -1,4 +1,7 @@
 
+// Matrix operations, linear layers, normalization, GELU
+
+
 #include <stddef.h>
 #include <math.h>
 #include <limits.h>

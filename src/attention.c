@@ -1,4 +1,6 @@
 
+// Attention calculations
+
 #include <math.h>
 #include <stddef.h>
 #include <stdint.h>

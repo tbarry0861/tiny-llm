@@ -1,3 +1,5 @@
+// Greedy next-token selection
+
 #include <math.h>
 #include "sampling.h"
 

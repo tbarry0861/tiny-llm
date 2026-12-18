@@ -1,4 +1,5 @@
 
+// Forward pass
 #include <stdint.h>
 #include <limits.h>
 #include <stdio.h>
@@ -136,6 +137,30 @@ int inference_next_token(
             logits, seq_len, model->embed_dim,
             model->vocab_size) != 0)
         goto cleanup;
+
+#ifdef TEST
+    // Test code VVVV
+    fprintf(stderr, "\nTop logits:\n");
+    for (int i = 0; i < model->vocab_size; i++) {
+        if (i < 20 || i == 10)
+            fprintf(stderr, "token %d: %.8f\n", i,
+                    logits[(seq - 1) * vocab + i]);
+    }
+
+    // Test code VVVV
+    printf("\nVocabulary projection contributions:\n");
+    for (int i = 9; i <= 11; i++) {
+        float dot = logits[(seq - 1) * vocab + i]
+                  - model->vocab_bias[i];
+        printf(
+            "token %d: dot=% .8f  bias=% .8f  logit=% .8f\n",
+            i,
+            dot,
+            model->vocab_bias[i],
+            logits[(seq - 1) * vocab + i]
+        );
+    }
+#endif
 
     /* Select from the final sequence position */
     if (sample_greedy(
