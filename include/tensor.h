@@ -59,7 +59,7 @@ int layer_norm(
     int embed_dim
 );
 
-void gelu(
+int gelu(
     float *input, 
     int n
 );

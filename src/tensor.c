@@ -239,11 +239,12 @@ void residual_add(
         output[i] = input[i] + transformed[i];
 }
 
-#include <math.h>
-
-void gelu(float *input, int n)
+int gelu(float *input, int n)
 {
     const float sqrt_2_over_pi = 0.7978845608f;
+
+    if(!input || n <= 0)
+        return -1;
 
     for (int i = 0; i < n; i++) {
         float x = input[i];
@@ -254,5 +255,6 @@ void gelu(float *input, int n)
         input[i] = 0.5f * x *
             (1.0f + tanhf(inner));
     }
+    return 0;
 }
 
