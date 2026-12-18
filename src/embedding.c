@@ -69,7 +69,7 @@ int vocabulary_projection(
         seq_len <= 0 || embed_dim <= 0 || vocab_size <= 0)
         return -1;
 
-    linear(
+    if (linear(
         input,
         weights,
         bias,
@@ -77,7 +77,8 @@ int vocabulary_projection(
         seq_len,
         embed_dim,
         vocab_size
-    );
+    ) != 0)
+        return -1;
 
     return 0;
 }

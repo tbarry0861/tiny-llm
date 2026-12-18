@@ -93,7 +93,7 @@ void softmax(
 }
 
 
-void linear(
+int linear(
     const float *X,
     const float *W,
     const float *bias,
@@ -104,6 +104,10 @@ void linear(
 )
 {
     /* Y = X * W */
+
+    if (!X || !W || !Y ||
+        seq_len <= 0 || in_dim <= 0 || out_dim <= 0)
+        return -1;
 
     matmul(
         X,
@@ -123,6 +127,7 @@ void linear(
             }
         }
     }
+    return 0;
 }
 
 int layer_norm(
@@ -135,6 +140,11 @@ int layer_norm(
 )
 
 {
+
+    if (input==NULL || gamma==NULL || beta==NULL || output==NULL ||
+        seq_len <= 0 || embed_dim <= 0)
+        return -1;
+
     if (!input || !gamma || !beta || !output ||
         seq_len <= 0 || embed_dim <= 0)
         return -1;

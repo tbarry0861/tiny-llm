@@ -61,13 +61,13 @@ int multi_head_attention(
     vh = tt_alloc(head_size * sizeof(float));
     oh = tt_alloc(head_size * sizeof(float));
 
-    if (!Q || !K || !V || !concat ||
-        !qh || !kh || !vh || !oh)
+    if (Q==NULL || K==NULL || V ==NULL|| concat==NULL ||
+        qh==NULL || kh==NULL || vh==NULL || oh==NULL)
         goto cleanup;
 
-    linear(X, WQ, NULL, Q, seq_len, embed_dim, embed_dim);
-    linear(X, WK, NULL, K, seq_len, embed_dim, embed_dim);
-    linear(X, WV, NULL, V, seq_len, embed_dim, embed_dim);
+    if(linear(X, WQ, NULL, Q, seq_len, embed_dim, embed_dim) != 0) goto cleanup;
+    if(linear(X, WK, NULL, K, seq_len, embed_dim, embed_dim) != 0) goto cleanup;
+    if(linear(X, WV, NULL, V, seq_len, embed_dim, embed_dim) != 0) goto cleanup;
 
     for (int h = 0; h < num_heads; h++) {
 
@@ -100,10 +100,10 @@ int multi_head_attention(
         }
     }
 
-    linear(
-        concat, WO, NULL,
-        output, seq_len, embed_dim, embed_dim
-    );
+    if(linear(concat, WO, NULL, output, seq_len, embed_dim, embed_dim) != 0) {
+        status = -1;
+        goto cleanup;
+    }   
 
     status = 0;
 

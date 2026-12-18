@@ -38,7 +38,7 @@ void softmax(
     int n
 );
 
-void linear(
+int linear(
     const float *X,
     const float *W,
     const float *bias,

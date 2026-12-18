@@ -41,13 +41,15 @@ int feed_forward(
         return -1;
     }
 
-    linear(input, W1, b1, hidden,
-           seq_len, embed_dim, hidden_dim);
+    if(linear(input, W1, b1, hidden,
+           seq_len, embed_dim, hidden_dim)!=0)
+           return -1;
 
     gelu(hidden, (int)count);
 
-    linear(hidden, W2, b2, output,
-           seq_len, hidden_dim, embed_dim);
+    if(linear(hidden, W2, b2, output,
+           seq_len, hidden_dim, embed_dim)!=0)
+           return -1;
 
     tt_dealloc(hidden);
     return 0;
