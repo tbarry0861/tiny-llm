@@ -74,18 +74,32 @@ void vec_scale(
     }
 }
 
-void softmax(
+
+int softmax(
     const float *input,
     float *output,
     int n
 )
 {
+    if (!input || !output || n <= 0) {
+        return -1;
+    }
+
     float max = input[0];
     float sum = 0.0f;
 
+    if (!isfinite(max)) {
+        return -1;
+    }
+
     for (int i = 1; i < n; i++) {
-        if (input[i] > max)
+        if (!isfinite(input[i])) {
+            return -1;
+        }
+
+        if (input[i] > max) {
             max = input[i];
+        }
     }
 
     for (int i = 0; i < n; i++) {
@@ -93,11 +107,16 @@ void softmax(
         sum += output[i];
     }
 
+    if (!isfinite(sum) || sum <= 0.0f) {
+        return -1;
+    }
+
     for (int i = 0; i < n; i++) {
         output[i] /= sum;
     }
-}
 
+    return 0;
+}
 
 int linear(
     const float *X,

@@ -32,7 +32,7 @@ void vec_scale(
     int n
 );
 
-void softmax(
+int softmax(
     const float *input,
     float *output,
     int n

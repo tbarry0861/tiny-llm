@@ -58,12 +58,13 @@ int attention(
     }
 
     for (int i = 0; i < seq_len; i++) {
-        softmax(
+        if (softmax(
             scores + (size_t)i * n,
-            scores + (size_t)i * n,
-            seq_len
-        );
-    }
+            scores + (size_t)i * n, i + 1) != 0) {
+                tt_dealloc(scores);
+                return -1;
+             }
+}
 
     for (int i = 0; i < seq_len; i++) {
         for (int d = 0; d < head_dim; d++) {
