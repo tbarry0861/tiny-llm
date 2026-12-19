@@ -166,5 +166,5 @@ test: $(TESTS)
 	done
 
 clean:
-	rm -rf $(BUILD) tiny_transformer make_model $(TESTS)
+	rm -rf $(BUILD)/* tiny_transformer make_model $(TESTS)
 	rm -f *.o

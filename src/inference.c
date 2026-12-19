@@ -140,26 +140,15 @@ int inference_next_token(
 
 #ifdef TEST
     // Test code VVVV
-    fprintf(stderr, "\nTop logits:\n");
+    fprintf(stderr, "LOGITS_BEGIN\n");
+
     for (int i = 0; i < model->vocab_size; i++) {
-        if (i < 20 || i == 10)
-            fprintf(stderr, "token %d: %.8f\n", i,
-                    logits[(seq - 1) * vocab + i]);
+        fprintf(stderr, "LOGIT %d %.9g\n",
+                i,
+                logits[(seq - 1) * vocab + i]);
     }
 
-    // Test code VVVV
-    printf("\nVocabulary projection contributions:\n");
-    for (int i = 9; i <= 11; i++) {
-        float dot = logits[(seq - 1) * vocab + i]
-                  - model->vocab_bias[i];
-        printf(
-            "token %d: dot=% .8f  bias=% .8f  logit=% .8f\n",
-            i,
-            dot,
-            model->vocab_bias[i],
-            logits[(seq - 1) * vocab + i]
-        );
-    }
+    fprintf(stderr, "LOGITS_END\n");
 #endif
 
     /* Select from the final sequence position */
