@@ -5,6 +5,10 @@ LDFLAGS = -lm
 
 BUILD   = build
 
+PYTHON      = python
+CHECKPOINT  = model/tinyshakespeare.pt
+TRAINED_TTM = model/tinyshakespeare.ttm
+
 CORE_SRC = \
     src/tensor.c \
     src/attention.c \
@@ -73,6 +77,35 @@ model: make_model
 # Interactive inference
 run: tiny_transformer
 	./tiny_transformer model/weights.ttm
+
+# Trained language model workflow
+.PHONY: train export-trained verify-trained deploy-model run-trained backup-model equivalence
+
+train: backup-model
+	$(PYTHON) python/train.py
+
+export-trained: $(CHECKPOINT)
+	$(PYTHON) python/export.py --checkpoint $(CHECKPOINT) --output $(TRAINED_TTM)
+
+verify-trained: export-trained $(BUILD)/test_python_inference
+	$(PYTHON) python/test_equivalence.py
+
+deploy-model: verify-trained
+
+run-trained: tiny_transformer
+	./tiny_transformer $(TRAINED_TTM)
+
+backup-model:
+	mkdir -p model/backup
+	cp -p $(CHECKPOINT) model/backup/
+	cp -p $(TRAINED_TTM) model/backup/
+
+# C/Python inference equivalence diagnostic
+$(BUILD)/test_python_inference: tests/test_python_inference.c $(CORE_SRC) | $(BUILD)
+	$(CC) $(CFLAGS) -DTEST -I./include $^ $(LDFLAGS) -o $@
+
+# C/Python numerical equivalence
+equivalence: verify-trained
 
 # Individual test executables
 test_tensor: src/tensor.c tests/test_tensor.c | $(BUILD)
