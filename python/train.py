@@ -1,3 +1,8 @@
+# - Resumes model weights from model/tinyshakespeare.pt.
+# - Starts a fresh AdamW optimizer each time.
+# - Runs 30,000 steps.
+# - Overwrites the checkpoint at completion
+
 
 import torch
 import torch.nn.functional as F
@@ -10,8 +15,8 @@ torch.manual_seed(42)
 # Training configuration.
 BATCH_SIZE = 32
 BLOCK_SIZE = 64
-MAX_STEPS = 3000
-EVAL_INTERVAL = 300
+MAX_STEPS = 30000
+EVAL_INTERVAL = 200
 LEARNING_RATE = 0.001
 
 device = "cpu"

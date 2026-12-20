@@ -1,3 +1,7 @@
+#- Loads the trained PyTorch checkpoint.
+#- Invokes build/test_python_inference.
+#- Compares all seven test contexts.
+
 import re
 import subprocess
 

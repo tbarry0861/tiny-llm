@@ -1,3 +1,8 @@
+# - Its standalone execution currently creates a randomly initialized model.
+# - It does not export the trained checkpoint.
+# - We must preserve that existing behavior while adding an explicit trained-checkpoint export mode.
+
+import argparse
 import struct
 from pathlib import Path
 
@@ -85,9 +90,28 @@ def export_model(model, output_path):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument("--checkpoint")
+    parser.add_argument("--output")
+
+    args = parser.parse_args()
+
     torch.manual_seed(42)
 
     model = TinyTransformer()
-    model.eval()
 
-    export_model(model, "model/python_test.ttm")
+    if args.checkpoint:
+        model.load_state_dict(
+            torch.load(
+                args.checkpoint,
+                map_location="cpu",
+                weights_only=True
+            )
+        )
+        output_path = args.output or "model/tinyshakespeare.ttm"
+    else:
+        output_path = args.output or "model/python_test.ttm"
+
+    model.eval()
+    export_model(model, output_path)
