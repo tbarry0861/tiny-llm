@@ -5,16 +5,18 @@ import numpy as np
 import torch
 
 from model import TinyTransformer
-from export import export_model
-
-
-torch.manual_seed(42)
 
 model = TinyTransformer()
-model.eval()
 
-# Keep C and Python weights identical.
-export_model(model, "model/python_test.ttm")
+model.load_state_dict(
+    torch.load(
+        "model/tinyshakespeare.pt",
+        map_location="cpu",
+        weights_only=True
+    )
+)
+
+model.eval()
 
 test_cases = {
     "single byte": [0],

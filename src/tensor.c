@@ -258,17 +258,21 @@ int residual_add(
     if (!input || !transformed || !output || n <= 0)
         return -1;
 
+    /* Pass 1: validate all inputs and results. */
     for (int i = 0; i < n; i++) {
-        if (!isfinite(input[i]) || !isfinite(transformed[i]))
+        if (!isfinite(input[i]) ||
+            !isfinite(transformed[i]))
             return -1;
 
         float value = input[i] + transformed[i];
 
         if (!isfinite(value))
             return -1;
-
-        output[i] = value;
     }
+
+    /* Pass 2: commit results only after validation succeeds. */
+    for (int i = 0; i < n; i++)
+        output[i] = input[i] + transformed[i];
 
     return 0;
 }
@@ -278,8 +282,13 @@ int gelu(float *input, int n)
 {
     const float sqrt_2_over_pi = 0.7978845608f;
 
-    if(!input || n <= 0)
+    if (!input || n <= 0)
         return -1;
+
+    for (int i = 0; i < n; i++) {
+        if (!isfinite(input[i]))
+            return -1;
+    }
 
     for (int i = 0; i < n; i++) {
         float x = input[i];
@@ -287,9 +296,14 @@ int gelu(float *input, int n)
         float inner = sqrt_2_over_pi *
             (x + 0.044715f * x * x * x);
 
-        input[i] = 0.5f * x *
+        float result = 0.5f * x *
             (1.0f + tanhf(inner));
+
+        if (!isfinite(result))
+            return -1;
+
+        input[i] = result;
     }
+
     return 0;
 }
-

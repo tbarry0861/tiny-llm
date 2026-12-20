@@ -34,7 +34,7 @@ int main(int argc, char **argv)
         tokens[i] = (int)value;
     }
 
-    FILE *file = fopen("model/python_test.ttm", "rb");
+    FILE *file = fopen("model/tinyshakespeare.ttm", "rb");
 
     if (!file) {
         perror("fopen");
