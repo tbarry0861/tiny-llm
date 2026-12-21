@@ -1,19 +1,28 @@
+
 # Dependencies
 venv/
-python/__*
+.venv/
+__pycache__/
+*.py[cod]
 
 # Corpus artifacts
 data/
 
 # Model artifacts
-model/
+model/*.pt
+model/*.ttm
 
-# Test results
-experiments/
+# Experiment outputs
+experiments/results/
+experiments/*.db
+experiments/*.sqlite
+experiments/*.sqlite3
 
 # Build output
 build/
-test_*
+
+# Test output
+test_*.log
 
 # Environment variables
 .env
@@ -28,4 +37,3 @@ test_*
 Thumbs.db
 .vscode/
 .idea/
-
