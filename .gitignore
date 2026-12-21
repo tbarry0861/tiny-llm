@@ -1,6 +1,9 @@
 # Dependencies
 venv/
 
+# Corpus artifacts
+data/
+
 # Model artifacts
 model/
 
