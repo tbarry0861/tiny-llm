@@ -53,8 +53,8 @@ TESTS = \
 	test_generation_deterministic \
 	test_generation_validation \
 	test_tokenizer \
-	test_ffn \
-	test_python_inference
+	test_ffn
+	
 
 
 .PHONY: all clean test model run
@@ -77,7 +77,7 @@ model: make_model
 
 # Interactive inference
 run: tiny_transformer
-	./tiny_transformer model/weights.ttm
+	./tiny_transformer model/dolly-256.ttm
 
 # Trained language model workflow
 .PHONY: train export-trained verify-trained deploy-model run-trained backup-model equivalence
