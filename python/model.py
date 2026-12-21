@@ -132,7 +132,7 @@ class TinyTransformer(nn.Module):
         max_seq_len=256,
         embed_dim=64,
         num_heads=4,
-        hidden_dim=256,
+        hidden_dim=128,
         num_layers=2
     ):
         super().__init__()
