@@ -8,12 +8,12 @@
 
 int main(int argc, char **argv)
 {
-    if (argc < 2) {
-        fprintf(stderr, "Usage: %s token1 [token2 ...]\n", argv[0]);
+    if (argc < 3) {
+        fprintf(stderr, "Usage: %s model.ttm token1 [token2 ...]\n", argv[0]);
         return 1;
     }
 
-    int seq_len = argc - 1;
+    int seq_len = argc - 2;
     int *tokens = calloc((size_t)seq_len, sizeof(int));
 
     if (!tokens)
@@ -23,10 +23,10 @@ int main(int argc, char **argv)
         char *end;
         errno = 0;
 
-        long value = strtol(argv[i + 1], &end, 10);
+        long value = strtol(argv[i + 2], &end, 10);
 
         if (errno || *end != '\0' || value < 0 || value > 255) {
-            fprintf(stderr, "Invalid token: %s\n", argv[i + 1]);
+            fprintf(stderr, "Invalid token: %s\n", argv[i + 2]);
             free(tokens);
             return 1;
         }
@@ -34,8 +34,8 @@ int main(int argc, char **argv)
         tokens[i] = (int)value;
     }
 
-    FILE *file = fopen("model/tinyshakespeare.ttm", "rb");
-
+    FILE *file = fopen(argv[1], "rb");
+    
     if (!file) {
         perror("fopen");
         free(tokens);

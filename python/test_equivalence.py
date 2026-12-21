@@ -14,7 +14,7 @@ model = TinyTransformer()
 
 model.load_state_dict(
     torch.load(
-        "model/tinyshakespeare.pt",
+        "model/dolly-256.pt",
         map_location="cpu",
         weights_only=True
     )
@@ -35,12 +35,13 @@ test_cases = {
 
 def run_c(tokens):
     result = subprocess.run(
-        ["./build/test_python_inference"] + [str(t) for t in tokens],
+        ["./build/test_python_inference", "model/dolly-256.ttm"]
+        + [str(t) for t in tokens],
         capture_output=True,
         text=True,
         check=True,
     )
-
+    
     logits = np.full(256, np.nan, dtype=np.float64)
 
     for line in result.stderr.splitlines():

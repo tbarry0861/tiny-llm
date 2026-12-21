@@ -1,13 +1,13 @@
 
 CC      = clang
-CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O2 -I./include
+CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O3 -I./include
 LDFLAGS = -lm
 
 BUILD   = build
 
 PYTHON      = python
-CHECKPOINT  = model/tinyshakespeare.pt
-TRAINED_TTM = model/tinyshakespeare.ttm
+CHECKPOINT  = model/dolly-256.pt
+TRAINED_TTM = model/dolly-256.ttm
 
 CORE_SRC = \
     src/tensor.c \
@@ -53,7 +53,8 @@ TESTS = \
 	test_generation_deterministic \
 	test_generation_validation \
 	test_tokenizer \
-	test_ffn
+	test_ffn \
+	test_python_inference
 
 
 .PHONY: all clean test model run

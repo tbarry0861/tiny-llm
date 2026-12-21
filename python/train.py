@@ -1,8 +1,7 @@
-# - Resumes model weights from model/tinyshakespeare.pt.
-# - Starts a fresh AdamW optimizer each time.
-# - Runs 30,000 steps.
-# - Overwrites the checkpoint at completion
-
+# Trains a byte-level transformer language model.
+# Uses fresh model weights and a fresh AdamW optimizer.
+# Training configuration and corpus are defined below.
+# Saves the resulting checkpoint to a distinct experiment path.
 
 import torch
 import torch.nn.functional as F
@@ -14,15 +13,15 @@ torch.manual_seed(42)
 
 # Training configuration.
 BATCH_SIZE = 32
-BLOCK_SIZE = 64
-MAX_STEPS = 30000
+BLOCK_SIZE = 256
+MAX_STEPS = 10000
 EVAL_INTERVAL = 200
 LEARNING_RATE = 0.001
 
 device = "cpu"
 
 # Load the byte-level corpus and make a chronological 90/10 split.
-corpus_path = Path("model/data/tinyshakespeare.txt")
+corpus_path = Path("model/data/dolly15k.txt")
 data = corpus_path.read_bytes()
 
 split = int(len(data) * 0.90)
@@ -52,15 +51,7 @@ def get_batch(source):
 
 model = TinyTransformer().to(device)
 
-model.load_state_dict(
-    torch.load(
-        "model/tinyshakespeare.pt",
-        map_location=device,
-        weights_only=True
-    )
-)
-
-print("Resumed from model/tinyshakespeare.pt")
+print("Initialized new model with fresh weights")
 
 optimizer = torch.optim.AdamW(
     model.parameters(),
@@ -126,7 +117,9 @@ print(
 )
 
 Path("model").mkdir(exist_ok=True)
-torch.save(model.state_dict(), "model/tinyshakespeare.pt")
 
-print("Saved: model/tinyshakespeare.pt")
+checkpoint_path = Path("model/dolly-256.pt")
+torch.save(model.state_dict(), checkpoint_path)
+
+print(f"Saved: {checkpoint_path}")
 
