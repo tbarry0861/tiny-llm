@@ -55,8 +55,6 @@ TESTS = \
 	test_tokenizer \
 	test_ffn
 	
-
-
 .PHONY: all clean test model run
 
 all: tiny_transformer
