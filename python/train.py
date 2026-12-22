@@ -5,16 +5,20 @@
 
 import torch
 import torch.nn.functional as F
+import random
+import numpy as np
 from pathlib import Path
 
 from model import TinyTransformer
 
-torch.manual_seed(42)
+SEED = 42
+torch.manual_seed(SEED)
+torch.use_deterministic_algorithms(True)
 
 # Training configuration.
 BATCH_SIZE = 32
 BLOCK_SIZE = 256
-MAX_STEPS = 5000
+MAX_STEPS = 10000
 EVAL_INTERVAL = 200
 LEARNING_RATE = 0.001
 
