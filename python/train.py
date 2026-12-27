@@ -17,15 +17,15 @@ torch.use_deterministic_algorithms(True)
 
 # Training configuration.
 BATCH_SIZE = 32
-BLOCK_SIZE = 256
-MAX_STEPS = 3500
+BLOCK_SIZE = 512
+MAX_STEPS = 10000
 EVAL_INTERVAL = 200
 LEARNING_RATE = 0.001
 
 device = "cpu"
 
 # Load the byte-level corpus and make a chronological 90/10 split.
-corpus_path = Path("model/data/dolly15k.txt")
+corpus_path = Path("model/data/tinyshakespeare.txt")
 data = corpus_path.read_bytes()
 
 split = int(len(data) * 0.90)
@@ -122,7 +122,7 @@ print(
 
 Path("model").mkdir(exist_ok=True)
 
-checkpoint_path = Path("model/dolly-256.pt")
+checkpoint_path = Path("model/tinyshakespeare.pt")
 torch.save(model.state_dict(), checkpoint_path)
 
 print(f"Saved: {checkpoint_path}")
