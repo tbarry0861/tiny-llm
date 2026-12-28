@@ -6,8 +6,8 @@ LDFLAGS = -lm
 BUILD   = build
 
 PYTHON      = python
-CHECKPOINT  = model/tinyshakespeare.pt
-TRAINED_TTM = model/tinyshakespeare.ttm
+CHECKPOINT  = model/ts.pt
+TRAINED_TTM = model/ts.ttm
 
 CORE_SRC = \
     src/tensor.c \
@@ -75,12 +75,12 @@ model: make_model
 
 # Interactive inference
 run: tiny_transformer
-	./tiny_transformer model/tinyshakespeare.ttm
+	./tiny_transformer model/ts.ttm
 
 # Trained language model workflow
 .PHONY: train export-trained verify-trained deploy-model run-trained backup-model equivalence
 
-train: backup-model
+train: 
 	$(PYTHON) python/train.py
 
 export-trained: $(CHECKPOINT)

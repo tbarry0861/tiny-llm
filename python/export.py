@@ -109,7 +109,7 @@ if __name__ == "__main__":
                 weights_only=True
             )
         )
-        output_path = args.output or "model/tinyshakespeare.ttm"
+        output_path = args.output or "model/ts.ttm"
     else:
         output_path = args.output or "model/python_test.ttm"
 

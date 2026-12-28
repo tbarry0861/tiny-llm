@@ -14,7 +14,7 @@ model = TinyTransformer()
 
 model.load_state_dict(
     torch.load(
-        "model/tinyshakespeare.pt",
+        "model/ts.pt",
         map_location="cpu",
         weights_only=True
     )
@@ -35,7 +35,7 @@ test_cases = {
 
 def run_c(tokens):
     result = subprocess.run(
-        ["./build/test_python_inference", "model/tinyshakespeare.ttm"]
+        ["./build/test_python_inference", "model/ts.ttm"]
         + [str(t) for t in tokens],
         capture_output=True,
         text=True,
