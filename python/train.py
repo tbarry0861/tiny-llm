@@ -8,8 +8,10 @@ import torch.nn.functional as F
 import random
 import numpy as np
 from pathlib import Path
-
+from tokenizer import BPETokenizer
 from model import TinyTransformer
+
+tokenizer = BPETokenizer()
 
 SEED = 42
 torch.manual_seed(SEED)
@@ -33,6 +35,18 @@ split = int(len(data) * 0.90)
 train_data = torch.tensor(list(data[:split]), dtype=torch.long)
 val_data = torch.tensor(list(data[split:]), dtype=torch.long)
 
+train_ids = torch.tensor(
+    tokenizer.encode(train_data.decode("utf-8")),
+    dtype=torch.long
+)
+
+val_ids = torch.tensor(
+    tokenizer.encode(val_data.decode("utf-8")),
+    dtype=torch.long
+)
+
+vocab_size = tokenizer.vocab_size()
+
 print(f"Corpus bytes: {len(data):,}")
 print(f"Training bytes: {len(train_data):,}")
 print(f"Validation bytes: {len(val_data):,}")
@@ -53,7 +67,7 @@ def get_batch(source):
 
     return x.to(device), y.to(device)
 
-model = TinyTransformer().to(device)
+model = TinyTransformer(vocab_size=1024).to(device)
 
 print("Initialized new model with fresh weights")
 
@@ -77,7 +91,7 @@ def estimate_loss():
             logits = model(x)
 
             loss = F.cross_entropy(
-                logits.reshape(-1, 256),
+                logits.reshape(-1, tokenizer.vocab_size()),
                 y.reshape(-1)
             )
 
@@ -104,7 +118,7 @@ for step in range(MAX_STEPS):
     logits = model(x)
 
     loss = F.cross_entropy(
-        logits.reshape(-1, 256),
+        logits.reshape(-1, tokenizer.vocab_size()),
         y.reshape(-1)
     )
 

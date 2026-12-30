@@ -3,6 +3,9 @@ CC      = clang
 CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O3 -I./include
 LDFLAGS = -lm
 
+PCRE2_CFLAGS := $(shell pkg-config --cflags libpcre2-8)
+PCRE2_LIBS   := $(shell pkg-config --libs libpcre2-8)
+
 BUILD   = build
 
 PYTHON      = python
@@ -53,6 +56,8 @@ TESTS = \
 	test_generation_deterministic \
 	test_generation_validation \
 	test_tokenizer \
+	test_tokenizer_bpe \
+	test_bpe_pretokenizer \
 	test_ffn
 	
 .PHONY: all clean test model run
@@ -148,6 +153,15 @@ test_inference: $(CORE_SRC) tests/test_inference.c | $(BUILD)
 
 test_tokenizer: src/tokenizer.c tests/test_tokenizer.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
+
+test_tokenizer_bpe: src/tokenizer_bpe.c src/cJSON.c tests/test_tokenizer_bpe.c | $(BUILD)
+	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
+test_cjson: src/cJSON.c tests/test_cjson.c | $(BUILD)
+	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
+test_bpe_pretokenizer: tests/test_bpe_pretokenizer.c | $(BUILD)
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) $< $(PCRE2_LIBS) $(LDFLAGS) -o $@
 
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@

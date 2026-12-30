@@ -128,7 +128,7 @@ class TransformerBlock(nn.Module):
 class TinyTransformer(nn.Module):
     def __init__(
         self,
-        vocab_size=256,
+        vocab_size=1024,
         max_seq_len=512,
         embed_dim=512,
         num_heads=4,

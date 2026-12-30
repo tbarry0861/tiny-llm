@@ -10,6 +10,9 @@
 #define MAX_NEW_TOKENS 32
 #define INPUT_SIZE 4096
 
+#define TEST
+
+
 int main(int argc, char **argv)
 {
     const char *model_path =
@@ -109,7 +112,7 @@ int main(int argc, char **argv)
         );
 
         if (decoded < 0) {
-            fprintf(stderr, "Decoding failed.\n");
+            fprintf(stderr, "Decoding failed, decoded=%d.\n",decoded);
             continue;
         }
 
