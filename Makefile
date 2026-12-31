@@ -58,7 +58,10 @@ TESTS = \
 	test_tokenizer \
 	test_tokenizer_bpe \
 	test_bpe_pretokenizer \
-	test_ffn
+	test_ffn \
+	test_cjson \
+	test_byte_unicode \
+	test_byte_unicode_sequences
 	
 .PHONY: all clean test model run
 
