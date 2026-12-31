@@ -14,7 +14,7 @@ samples = [
     "Hello123world",
     "caf\u00e9",
     "\u4e2d\u6587",
-    "\xf0\x9f\x98\x80",
+    "😀", 
 ]
 
 for text in samples:

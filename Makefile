@@ -163,6 +163,14 @@ test_cjson: src/cJSON.c tests/test_cjson.c | $(BUILD)
 test_bpe_pretokenizer: tests/test_bpe_pretokenizer.c | $(BUILD)
 	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) $< $(PCRE2_LIBS) $(LDFLAGS) -o $@
 
+test_byte_unicode: src/byte_unicode.c tests/test_byte_unicode.c | $(BUILD)
+	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
+test_byte_unicode_sequences: \
+    src/byte_unicode.c \
+    tests/test_byte_unicode_sequences.c | $(BUILD)
+	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
