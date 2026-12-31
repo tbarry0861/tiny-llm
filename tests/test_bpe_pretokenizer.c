@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <pcre2.h>
+#include "byte_unicode.h"
 
 static const char *pattern =
     "(?i:'s|'t|'re|'ve|'m|'ll|'d)"
@@ -28,27 +29,37 @@ static const char *samples[] = {
     "\xf0\x9f\x98\x80"
 };
 
-static void print_match(const char *text,
-                        PCRE2_SIZE start,
-                        PCRE2_SIZE end)
+static void print_match(
+    const char *text,
+    PCRE2_SIZE start,
+    PCRE2_SIZE end)
 {
-    printf("  [%zu,%zu] ", (size_t)start, (size_t)end);
+    const uint8_t *segment =
+        (const uint8_t *)(text + start);
 
-    for (PCRE2_SIZE i = start; i < end; i++) {
-        unsigned char c = (unsigned char)text[i];
+    size_t segment_length = (size_t)(end - start);
 
-        if (c == ' ')
-            printf("\\x20");
-        else if (c == '\n')
-            printf("\\n");
-        else if (c == '\r')
-            printf("\\r");
-        else
-            putchar(c);
+    uint8_t mapped[4096];
+    size_t mapped_length = 0;
+
+    printf("  [%zu,%zu] ",
+           (size_t)start, (size_t)end);
+
+    if (byte_unicode_encode(
+            segment,
+            segment_length,
+            mapped,
+            sizeof(mapped),
+            &mapped_length) != 0) {
+        puts("BYTE-UNICODE ENCODE FAILED");
+        return;
     }
 
-    putchar('\n');
+    printf("%.*s\n",
+           (int)mapped_length,
+           (const char *)mapped);
 }
+
 
 int main(void)
 {
