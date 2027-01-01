@@ -283,6 +283,131 @@ BPETokenizer *bpe_tokenizer_load(const char *directory)
     return tokenizer;
 }
 
+static int find_token_id(
+    const BPETokenizer *tokenizer,
+    const char *text)
+{
+    for (size_t i = 0; i < tokenizer->vocab_size; i++) {
+        if (strcmp(tokenizer->tokens[i], text) == 0)
+            return (int)i;
+    }
+
+    return -1;
+}
+
+int bpe_tokenizer_encode_segment(
+    const BPETokenizer *tokenizer,
+    const char *segment,
+    int *token_ids,
+    size_t capacity)
+{
+    if (!tokenizer || !segment ||
+        (!token_ids && capacity > 0))
+        return -1;
+
+    size_t length = strlen(segment);
+
+    if (length == 0)
+        return 0;
+
+    /*
+     * Start with individual UTF-8 code points.
+     * Each GPT-2 byte-Unicode symbol is one code point.
+     */
+    char **parts = calloc(length + 1, sizeof(char *));
+    if (!parts)
+        return -1;
+
+    size_t count = 0;
+    size_t pos = 0;
+
+    while (pos < length) {
+        unsigned char c = (unsigned char)segment[pos];
+        size_t width = (c < 0x80) ? 1 :
+                       (c < 0xE0) ? 2 :
+                       (c < 0xF0) ? 3 : 4;
+
+        if (pos + width > length)
+            goto fail;
+
+        parts[count] = malloc(width + 1);
+        if (!parts[count])
+            goto fail;
+
+        memcpy(parts[count], segment + pos, width);
+        parts[count][width] = '\0';
+
+        count++;
+        pos += width;
+    }
+
+    /*
+     * Apply merges in rank order.
+     * Repeat until no merge can be applied.
+     */
+    for (size_t rank = 0; rank < tokenizer->merge_count; rank++) {
+        size_t i = 0;
+
+        while (i + 1 < count) {
+            if (strcmp(parts[i], tokenizer->merges[rank].left) == 0 &&
+                strcmp(parts[i + 1], tokenizer->merges[rank].right) == 0) {
+
+                size_t a = strlen(parts[i]);
+                size_t b = strlen(parts[i + 1]);
+
+                char *combined = malloc(a + b + 1);
+                if (!combined)
+                    goto fail;
+
+                memcpy(combined, parts[i], a);
+                memcpy(combined + a, parts[i + 1], b + 1);
+
+                free(parts[i]);
+                free(parts[i + 1]);
+
+                parts[i] = combined;
+
+                memmove(
+                    &parts[i + 1],
+                    &parts[i + 2],
+                    (count - i - 2) * sizeof(char *)
+                );
+
+                count--;
+            }
+            else {
+                i++;
+            }
+        }
+    }
+
+    if (count > capacity)
+        goto fail;
+
+    for (size_t i = 0; i < count; i++) {
+        int id = find_token_id(tokenizer, parts[i]);
+
+        if (id < 0)
+            goto fail;
+
+        token_ids[i] = id;
+    }
+
+    for (size_t i = 0; i < count; i++)
+        free(parts[i]);
+
+    free(parts);
+    return (int)count;
+
+fail:
+    for (size_t i = 0; i < count; i++)
+        free(parts[i]);
+
+    free(parts);
+    return -1;
+}
+
+
 size_t bpe_tokenizer_vocab_size(const BPETokenizer *tokenizer)
 {
     return tokenizer ? tokenizer->vocab_size : 0;

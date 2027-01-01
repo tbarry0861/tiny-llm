@@ -22,10 +22,12 @@ CORE_SRC = \
     src/inference.c \
     src/generation.c \
     src/tokenizer.c \
+	src/tokenizer_bpe.c \
     src/model_format.c \
     src/model_loader.c \
     src/model_file.c \
-    src/tt_alloc.c
+    src/tt_alloc.c \
+	src/cJSON.c
 
 MAIN_SRC = src/main.c
 
@@ -61,7 +63,8 @@ TESTS = \
 	test_ffn \
 	test_cjson \
 	test_byte_unicode \
-	test_byte_unicode_sequences
+	test_byte_unicode_sequences \
+	test_bpe_merges
 	
 .PHONY: all clean test model run
 
@@ -174,6 +177,12 @@ test_byte_unicode: src/byte_unicode.c tests/test_byte_unicode.c | $(BUILD)
 test_byte_unicode_sequences: \
     src/byte_unicode.c \
     tests/test_byte_unicode_sequences.c | $(BUILD)
+	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
+test_bpe_merges: \
+    src/tokenizer_bpe.c \
+    src/cJSON.c \
+    tests/test_bpe_merges.c | $(BUILD)
 	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
 
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)

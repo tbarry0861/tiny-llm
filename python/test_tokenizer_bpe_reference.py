@@ -17,9 +17,11 @@ def main():
         "HELLO hello HeLLo",
         "Line one.\nLine two.\n",
         "12345 -- punctuation?!",
-        "caf\u00e9",
-        "\u4e2d\u6587",
-        "\xf0\x9f\x98\x80",
+        "can't we'll they're",
+        "Hello123world",
+        "café",
+        "中文",
+        "😀",
     ]
 
     print(f"Vocabulary size: {tokenizer.vocab_size()}")
