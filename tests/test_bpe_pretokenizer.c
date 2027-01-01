@@ -1,3 +1,4 @@
+
 #define PCRE2_CODE_UNIT_WIDTH 8
 
 #include <stdio.h>
@@ -6,7 +7,7 @@
 #include "byte_unicode.h"
 
 static const char *pattern =
-    "(?i:'s|'t|'re|'ve|'m|'ll|'d)"
+    "(?:'s|'t|'re|'ve|'m|'ll|'d)"
     "| ?\\p{L}+"
     "| ?\\p{N}+"
     "| ?[^\\s\\p{L}\\p{N}]+"
@@ -26,7 +27,8 @@ static const char *samples[] = {
     "Hello123world",
     "caf\u00e9",
     "\u4e2d\u6587",
-    "\xf0\x9f\x98\x80"
+    "\xf0\x9f\x98\x80",
+    "DON'Thello"
 };
 
 static void print_match(
@@ -59,7 +61,6 @@ static void print_match(
            (int)mapped_length,
            (const char *)mapped);
 }
-
 
 int main(void)
 {

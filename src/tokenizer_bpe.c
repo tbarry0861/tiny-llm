@@ -17,7 +17,7 @@ typedef struct {
 } BPEMerge;
 
 static const char *bpe_pretokenizer_pattern =
-    "(?i:'s|'t|'re|'ve|'m|'ll|'d)"
+    "(?:'s|'t|'re|'ve|'m|'ll|'d)"
     "| ?\\p{L}+"
     "| ?\\p{N}+"
     "| ?[^\\s\\p{L}\\p{N}]+"
@@ -450,6 +450,7 @@ int bpe_tokenizer_encode(
 
     if (!regex)
         return -1;
+    
 
     pcre2_match_data *match_data =
         pcre2_match_data_create_from_pattern(regex, NULL);
