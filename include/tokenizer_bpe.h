@@ -19,4 +19,11 @@ int bpe_tokenizer_encode_segment(
     size_t capacity
 );
 
+int bpe_tokenizer_encode(
+    const BPETokenizer *tokenizer,
+    const char *text,
+    int *token_ids,
+    size_t capacity
+);
+
 #endif

@@ -1,10 +1,11 @@
 
 CC      = clang
-CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O3 -I./include
-LDFLAGS = -lm
-
 PCRE2_CFLAGS := $(shell pkg-config --cflags libpcre2-8)
 PCRE2_LIBS   := $(shell pkg-config --libs libpcre2-8)
+CFLAGS  = -std=c11 -Wall -Wextra -Wpedantic -O3 -I./include
+
+LDFLAGS = -lm $(PCRE2_LIBS)
+CFLAGS += $(PCRE2_CFLAGS)
 
 BUILD   = build
 
@@ -27,7 +28,8 @@ CORE_SRC = \
     src/model_loader.c \
     src/model_file.c \
     src/tt_alloc.c \
-	src/cJSON.c
+	src/cJSON.c \
+	src/byte_unicode.c
 
 MAIN_SRC = src/main.c
 
@@ -64,7 +66,8 @@ TESTS = \
 	test_cjson \
 	test_byte_unicode \
 	test_byte_unicode_sequences \
-	test_bpe_merges
+	test_bpe_merges \
+	test_bpe_end_to_end
 	
 .PHONY: all clean test model run
 
@@ -160,8 +163,12 @@ test_inference: $(CORE_SRC) tests/test_inference.c | $(BUILD)
 test_tokenizer: src/tokenizer.c tests/test_tokenizer.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
 
-test_tokenizer_bpe: src/tokenizer_bpe.c src/cJSON.c tests/test_tokenizer_bpe.c | $(BUILD)
-	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+test_tokenizer_bpe: \
+    src/tokenizer_bpe.c \
+    src/byte_unicode.c \
+    src/cJSON.c \
+    tests/test_tokenizer_bpe.c | $(BUILD)
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(PCRE2_LIBS) $(LDFLAGS) -o $@
 
 test_cjson: src/cJSON.c tests/test_cjson.c | $(BUILD)
 	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
@@ -181,9 +188,17 @@ test_byte_unicode_sequences: \
 
 test_bpe_merges: \
     src/tokenizer_bpe.c \
+	src/byte_unicode.c \
     src/cJSON.c \
     tests/test_bpe_merges.c | $(BUILD)
 	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
+
+test_bpe_end_to_end: \
+    src/tokenizer_bpe.c \
+    src/byte_unicode.c \
+    src/cJSON.c \
+    tests/test_bpe_end_to_end.c | $(BUILD)
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(PCRE2_LIBS) $(LDFLAGS) -o $@
 
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@
