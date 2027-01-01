@@ -69,7 +69,8 @@ TESTS = \
 	test_bpe_merges \
 	test_bpe_end_to_end \
 	test_bpe_edge_cases \
-	test_bpe_random_cases
+	test_bpe_random_cases \
+	test_bpe_round_trip
 	
 .PHONY: all clean test model run
 
@@ -170,7 +171,7 @@ test_tokenizer_bpe: \
     src/byte_unicode.c \
     src/cJSON.c \
     tests/test_tokenizer_bpe.c | $(BUILD)
-	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(PCRE2_LIBS) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^  $(LDFLAGS) -o $@
 
 test_bpe_edge_cases: \
     src/tokenizer_bpe.c \
@@ -194,13 +195,24 @@ test_bpe_random_cases: \
 	    tests/test_bpe_random_cases.c \
 	    $(LDFLAGS) -o $@
 
+test_bpe_round_trip: \
+    src/tokenizer_bpe.c \
+    src/byte_unicode.c \
+    src/cJSON.c \
+    tests/test_bpe_round_trip.c \
+    tests/bpe_edge_fixtures.h | $(BUILD)
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) $< \
+	    src/byte_unicode.c src/cJSON.c \
+	    tests/test_bpe_round_trip.c \
+	    $(LDFLAGS) -o $@
+
 test_cjson: src/cJSON.c tests/test_cjson.c | $(BUILD)
 	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
 
 test_bpe_pretokenizer: \
     src/byte_unicode.c \
     tests/test_bpe_pretokenizer.c | $(BUILD)
-	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(PCRE2_LIBS) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(LDFLAGS) -o $@
 
 test_byte_unicode: src/byte_unicode.c tests/test_byte_unicode.c | $(BUILD)
 	$(CC) $(CFLAGS) -I./include $^ $(LDFLAGS) -o $@
@@ -222,7 +234,7 @@ test_bpe_end_to_end: \
     src/byte_unicode.c \
     src/cJSON.c \
     tests/test_bpe_end_to_end.c | $(BUILD)
-	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^ $(PCRE2_LIBS) $(LDFLAGS) -o $@
+	$(CC) $(CFLAGS) $(PCRE2_CFLAGS) -I./include $^  $(LDFLAGS) -o $@
 
 test_model_format: src/model_format.c tests/test_model_format.c | $(BUILD)
 	$(CC) $(CFLAGS) $^ $(LDFLAGS) -o $@

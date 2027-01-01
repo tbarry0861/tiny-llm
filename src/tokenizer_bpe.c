@@ -565,6 +565,74 @@ int bpe_tokenizer_encode(
     return (int)total_tokens;
 }
 
+int bpe_tokenizer_decode(
+    const BPETokenizer *tokenizer,
+    const int *token_ids,
+    size_t token_count,
+    char *output,
+    size_t output_capacity
+)
+{
+    if (!tokenizer || !output ||
+        (!token_ids && token_count > 0))
+        return -1;
+
+    if (output_capacity == 0)
+        return -1;
+
+    size_t mapped_length = 0;
+
+    /* Validate IDs and calculate required mapped-buffer size. */
+    for (size_t i = 0; i < token_count; i++) {
+        if (token_ids[i] < 0 ||
+            (size_t)token_ids[i] >= tokenizer->vocab_size)
+            return -1;
+
+        size_t length = strlen(tokenizer->tokens[token_ids[i]]);
+
+        if (mapped_length > SIZE_MAX - length)
+            return -1;
+
+        mapped_length += length;
+    }
+
+    uint8_t *mapped = malloc(mapped_length ? mapped_length : 1);
+
+    if (!mapped)
+        return -1;
+
+    /* Concatenate the vocabulary symbols in token order. */
+    size_t offset = 0;
+
+    for (size_t i = 0; i < token_count; i++) {
+        const char *symbol = tokenizer->tokens[token_ids[i]];
+        size_t length = strlen(symbol);
+
+        memcpy(mapped + offset, symbol, length);
+        offset += length;
+    }
+
+    /* Reverse the byte-to-Unicode mapping. */
+    size_t decoded_length = 0;
+
+    int result = byte_unicode_decode(
+        mapped,
+        mapped_length,
+        (uint8_t *)output,
+        output_capacity - 1,
+        &decoded_length
+    );
+
+    free(mapped);
+
+    if (result != 0)
+        return -1;
+
+    output[decoded_length] = '\0';
+
+    return (int)decoded_length;
+}
+
 
 size_t bpe_tokenizer_vocab_size(const BPETokenizer *tokenizer)
 {

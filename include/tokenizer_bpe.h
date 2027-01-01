@@ -26,4 +26,12 @@ int bpe_tokenizer_encode(
     size_t capacity
 );
 
+int bpe_tokenizer_decode(
+    const BPETokenizer *tokenizer,
+    const int *token_ids,
+    size_t token_count,
+    char *output,
+    size_t output_capacity
+);
+
 #endif
