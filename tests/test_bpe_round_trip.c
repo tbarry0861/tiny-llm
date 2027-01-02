@@ -72,6 +72,33 @@ int main(void)
         "The quick brown fox jumps over the lazy dog.",
         "1234567890",
         "!@#$%^&*()_+-=[]{};':\",./<>?"
+                "",
+        /* Whitespace boundaries */
+        " ",
+        "     ",
+        "\n",
+        "\n\n",
+        "\t\t",
+        " leading",
+        "trailing ",
+        " multiple   spaces ",
+        /* Unicode */
+        "Καλημέρα",
+        "Привет",
+        "こんにちは",
+        "你好",
+        "안녕하세요",
+        "café — naïve — résumé",
+        "Hello 世界!",
+        /* Repetition and longer sequences */
+        "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "abcabcabcabcabcabcabcabc",
+        "The quick brown fox. The quick brown fox.",
+        "0123456789" "0123456789" "0123456789",
+        /* Mixed punctuation and whitespace */
+        "Hello,\n\tworld!  How's it going?",
+        "Wait... what?! Really?!",
+        "A_B-C+D=E/F\\G",
     };
 
     size_t fixture_count =
