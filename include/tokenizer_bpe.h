@@ -12,6 +12,8 @@ size_t bpe_tokenizer_vocab_size(const BPETokenizer *tokenizer);
 
 size_t bpe_tokenizer_merge_count(const BPETokenizer *tokenizer);
 
+size_t bpe_tokenizer_max_token_bytes(const BPETokenizer *tokenizer);
+
 int bpe_tokenizer_encode_segment(
     const BPETokenizer *tokenizer,
     const char *segment,
