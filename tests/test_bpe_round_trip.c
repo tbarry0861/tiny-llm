@@ -51,6 +51,173 @@ static int test_round_trip(
     return 1;
 }
 
+static int test_decoder_boundaries(
+    const BPETokenizer *tokenizer)
+{
+    int passed = 0;
+    int total = 0;
+
+    char output[MAX_OUTPUT];
+    int valid_tokens[MAX_TOKENS];
+
+    int valid_count = bpe_tokenizer_encode(
+        tokenizer,
+        "Hello",
+        valid_tokens,
+        MAX_TOKENS
+    );
+
+    if (valid_count <= 0) {
+        printf("FAIL: boundary test setup\n");
+        return 0;
+    }
+
+    /* Empty sequence */
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, NULL, 0, output, sizeof(output)) == 0 &&
+        output[0] == '\0') {
+        printf("PASS: empty token sequence\n");
+        passed++;
+    } else {
+        printf("FAIL: empty token sequence\n");
+    }
+
+    /* Negative token ID */
+    int negative_id = -1;
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, &negative_id, 1, output, sizeof(output)) == -1) {
+        printf("PASS: negative token ID rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: negative token ID accepted\n");
+    }
+
+    /* Token ID equal to vocabulary size */
+    int invalid_id = (int)bpe_tokenizer_vocab_size(tokenizer);
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, &invalid_id, 1, output, sizeof(output)) == -1) {
+        printf("PASS: out-of-range token ID rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: out-of-range token ID accepted\n");
+    }
+
+    /* Insufficient output capacity */
+    char small_output[1];
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, valid_tokens, (size_t)valid_count,
+            small_output, sizeof(small_output)) == -1) {
+        printf("PASS: insufficient output capacity rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: insufficient output capacity accepted\n");
+    }
+
+    /* NULL output */
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, valid_tokens, (size_t)valid_count,
+            NULL, MAX_OUTPUT) == -1) {
+        printf("PASS: NULL output rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: NULL output accepted\n");
+    }
+
+    /* NULL token IDs with nonzero count */
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, NULL, 1, output, sizeof(output)) == -1) {
+        printf("PASS: NULL token IDs rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: NULL token IDs accepted\n");
+    }
+
+    /* Zero output capacity */
+    total++;
+    if (bpe_tokenizer_decode(
+            tokenizer, valid_tokens, (size_t)valid_count,
+            output, 0) == -1) {
+        printf("PASS: zero output capacity rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: zero output capacity accepted\n");
+    }
+
+    printf("\nDECODER BOUNDARY RESULTS: %d passed, %d failed\n",
+           passed, total - passed);
+
+    return passed == total;
+}
+
+static int test_encoder_boundaries(
+    const BPETokenizer *tokenizer)
+{
+    int passed = 0;
+    int total = 0;
+    int tokens[MAX_TOKENS];
+
+    /* Insufficient token capacity */
+    total++;
+    if (bpe_tokenizer_encode(
+            tokenizer, "Hello, Transformer!", tokens, 1) == -1) {
+        printf("PASS: insufficient token capacity rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: insufficient token capacity accepted\n");
+    }
+
+    /* NULL input */
+    total++;
+    if (bpe_tokenizer_encode(
+            tokenizer, NULL, tokens, MAX_TOKENS) == -1) {
+        printf("PASS: NULL input rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: NULL input accepted\n");
+    }
+
+    /* NULL token buffer with nonzero capacity */
+    total++;
+    if (bpe_tokenizer_encode(
+            tokenizer, "Hello", NULL, MAX_TOKENS) == -1) {
+        printf("PASS: NULL token buffer rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: NULL token buffer accepted\n");
+    }
+
+    /* Empty input */
+    total++;
+    if (bpe_tokenizer_encode(
+            tokenizer, "", tokens, MAX_TOKENS) == 0) {
+        printf("PASS: empty input accepted\n");
+        passed++;
+    } else {
+        printf("FAIL: empty input rejected\n");
+    }
+
+    /* NULL tokenizer */
+    total++;
+    if (bpe_tokenizer_encode(
+            NULL, "Hello", tokens, MAX_TOKENS) == -1) {
+        printf("PASS: NULL tokenizer rejected\n");
+        passed++;
+    } else {
+        printf("FAIL: NULL tokenizer accepted\n");
+    }
+
+    printf("\nENCODER BOUNDARY RESULTS: %d passed, %d failed\n",
+           passed, total - passed);
+
+    return passed == total;
+}
+
 int main(void)
 {
     BPETokenizer *tokenizer = bpe_tokenizer_load("model/tokenizer");
@@ -114,10 +281,16 @@ int main(void)
             passed++;
     }
 
+    int boundaries_passed = test_decoder_boundaries(tokenizer);
+
+    int encoder_boundaries_passed = test_encoder_boundaries(tokenizer);
+
     bpe_tokenizer_free(tokenizer);
 
     printf("\nROUND-TRIP RESULTS: %zu passed, %zu failed\n",
            passed, fixture_count - passed);
 
-    return passed == fixture_count ? 0 : 1;
-}
+    return passed == fixture_count &&
+       boundaries_passed &&
+       encoder_boundaries_passed ? 0 : 1;
+    }
